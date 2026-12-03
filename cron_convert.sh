@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# 要改写定时的那份 workflow 文件（本仓库已把 9 个 run*.yml 合并成 shuabushu.yml）
+CRON_FILE="${CRON_FILE:-.github/workflows/shuabushu.yml}"
+
 function inspect_hours {
   cron_str=$1
   cron_hours=$(echo "$cron_str" | awk '{print $2}')
@@ -84,7 +87,7 @@ function persist_execute_log {
     TZ='UTC' date "+%y-%m-%d %H:%M:%S" | xargs -I {} echo "UTC: {}"
     TZ='Asia/Shanghai' date "+%y-%m-%d %H:%M:%S" | xargs -I {} echo "北京时间: {}"
   } >> cron_change_time
-  current_cron=$(< .github/workflows/run.yml grep cron|awk '{print substr($0, index($0,$3))}')
+  current_cron=$(< "$CRON_FILE" grep cron|awk '{print substr($0, index($0,$3))}')
   {
     echo "current cron:"
     convert_utc_to_shanghai "$current_cron"
@@ -94,13 +97,13 @@ function persist_execute_log {
   if [[ $os == "Darwin" ]]; then
     sed_prefix=(sed -i '')
   fi
-  current_cron=$(< .github/workflows/run.yml grep cron|awk '{print substr($0, index($0,$3))}')
+  current_cron=$(< "$CRON_FILE" grep cron|awk '{print substr($0, index($0,$3))}')
   cron_hours=$(inspect_hours "$current_cron")
   if test -n "$new_cron_hours"; then
     cron_hours=$(hours_except_now "$new_cron_hours")
   fi
-  "${sed_prefix[@]}" -E "s/(- cron: ')[0-9]+( [^[:space:]]+ \* \* \*')/\1$((RANDOM % 59)) ${cron_hours} * * *'/g" .github/workflows/run.yml
-  current_cron=$(< .github/workflows/run.yml grep cron|awk '{print substr($0, index($0,$3))}')
+  "${sed_prefix[@]}" -E "s/(- cron: ')[0-9]+( [^[:space:]]+ \* \* \*')/\1$((RANDOM % 59)) ${cron_hours} * * *'/g" "$CRON_FILE"
+  current_cron=$(< "$CRON_FILE" grep cron|awk '{print substr($0, index($0,$3))}')
   {
     echo "next cron:"
     convert_utc_to_shanghai "$current_cron"

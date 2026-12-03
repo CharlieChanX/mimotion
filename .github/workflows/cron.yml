@@ -1,7 +1,11 @@
 name: Random Cron
+
 on:
+  # 只跟随「刷步数」这一个 workflow。
+  # 原先是 9 个 workflow 每个跑完都触发一次 → 一天最多 90 次改写 + 提交 + push，
+  # 既刷屏又天天推送冲突。合并成一个 workflow 后每次执行只触发一次。
   workflow_run:
-    workflows: ["刷步数","刷步数1","刷步数2","刷步数3","刷步数4","刷步数5","刷步数6","刷步数7","刷步数8"]
+    workflows: ["刷步数"]
     types:
       - completed
   workflow_dispatch:
@@ -19,15 +23,14 @@ jobs:
         run: |
           source cron_convert.sh
           echo "configed CRON_HOURS ${{ vars.CRON_HOURS }}"
-          persist_execute_log ${{ github.event_name }}${{ vars.CRON_HOURS }}
+          # 注意：两个参数必须分开传，否则 event_name 会和 CRON_HOURS 粘成一个词，CRON_HOURS 永远不生效
+          persist_execute_log "${{ github.event_name }}" "${{ vars.CRON_HOURS }}"
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add .
           current=`TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S'`
-          git commit -m "[${current}] random cron trigger by${{ github.event_name }}" || echo "No changes to commit"
-          
-          # 🛡️ 加上拉取变基，防止多任务并发推送时冲突报错
-          # 👇 核心：即使没有文件改动，也强制生成一个空提交，用来刷新 60 天活跃度
-          git commit --allow-empty -m "[${current}] keepalive empty commit by${{ github.event_name }}" || echo "No changes to commit"
+          git commit -m "[${current}] random cron trigger by ${{ github.event_name }}" || echo "No changes to commit"
+          # cron_change_time 每次都会带新时间戳，所以上面一定产生提交，
+          # 不需要再多打一条 --allow-empty 的 keepalive 提交来维持仓库活跃度。
           git pull origin master --rebase || echo "Pull failed or skipped"
           git push origin master

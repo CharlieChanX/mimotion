@@ -1,5 +1,9 @@
 # mimotion
 
+> ⚠️ 本 fork 把原来的 9 个 `run*.yml` 合并成了一个 `shuabushu.yml`（一个 workflow 顺序跑完全部账号）。
+> 「GitHub 的定时任务为什么每天只触发一次」的原因、证据和三种解法见 [docs/SCHEDULE.md](docs/SCHEDULE.md)。
+> 自检命令：`./tools/audit-runs.sh`。
+
 ![ 刷步数](https://github.com/TonyJiangWJ/mimotion/actions/workflows/run.yml/badge.svg)
 [![GitHub forks](https://img.shields.io/github/forks/TonyJiangWJ/mimotion?style=flat-square)](https://github.com/TonyJiangWJ/mimotion/forks)
 [![GitHub stars](https://img.shields.io/github/stars/TonyJiangWJ/mimotion?style=flat-square)](https://github.com/TonyJiangWJ/mimotion/stargazers)
