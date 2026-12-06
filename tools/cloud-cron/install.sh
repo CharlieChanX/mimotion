@@ -11,7 +11,7 @@ HOST="${HOST:?用法: HOST=user@ip ./tools/cloud-cron/install.sh}"
 REPO="${REPO:-CharlieChanX/mimotion}"
 WORKFLOW="${WORKFLOW:-shuabushu.yml}"
 TOKEN_FILE="${TOKEN_FILE:-$HOME/dsh/.mimotion-token}"
-HOURS="${HOURS:-0,2,4,7,9,12,15,18,20,22}"
+HOURS="${HOURS:-9,12,15,18,20,22}"
 MINUTE="${MINUTE:-10}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 

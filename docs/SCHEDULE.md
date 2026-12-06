@@ -2,7 +2,7 @@
 
 > 结论先说：**不是 cron 写错了，是 GitHub 的 `schedule` 调度器在饿死这个仓库。**
 > 每个 workflow 的定时器一天只被唤醒一次左右，而且被丢掉的触发点**不会补跑**。
-> 想让次数稳定回到每天 10 次，只能加一个仓库外的定时器（见第 3 节）。
+> 想让次数稳定回到每天 6 次，只能加一个仓库外的定时器（见第 3 节）。
 
 ## 1. 证据
 
@@ -47,7 +47,7 @@ GitHub 文档对 `schedule` 的说明（[Events that trigger workflows](https://
 > queued jobs may be dropped.** To decrease the chance of delay, schedule your workflow to run at a
 > different time of the hour.
 
-只承诺「可能延迟、可能丢」，**没有补跑机制** —— 所以「每天 10 次」的设计在调度器眼里
+只承诺「可能延迟、可能丢」，**没有补跑机制** —— 所以「每天 6 次」的设计在调度器眼里
 只是「一堆可能被丢的请求」，最后每个 workflow 就剩一次。
 
 ### 1.4 上游同样的症状
@@ -106,7 +106,7 @@ persist_execute_log workflow_run 2,4,6    # 手工正确传两个参数才会生
 ```
 
 - 装出来的 LaunchAgent：`~/Library/LaunchAgents/com.mimotion.batch.plist`，
-  每天本机时区 **00:10 / 02:10 / 04:10 / 07:10 / 09:10 / 12:10 / 15:10 / 18:10 / 20:10 / 22:10** 各跑一次；
+  每天本机时区 **09:10 / 12:10 / 15:10 / 18:10 / 20:10 / 22:10** 各跑一次；
 - 每次执行 `tools/trigger-batch.sh`：依次触发 `run.yml` + `run1~8.yml`（每个间隔 45 秒），
   即 **一次批量 = 9 个账号全刷**；
 - 日志：`~/Library/Logs/mimotion-batch.log`；
@@ -141,7 +141,7 @@ Body: {"event_type":"shuabushu"}
 | 方法 | POST |
 | Headers | `Authorization: Bearer <token>`、`Accept: application/vnd.github+json`、`Content-Type: application/json` |
 | Body | `{"ref":"master"}` |
-| 计划 | 每天 10 次，UTC `01,04,07,10,12,14,16,18,20,23` 点的 `:22`（= 北京时间 9,12,15,18,20,22,0,2,4,7 点） |
+| 计划 | 每天 6 次，UTC `01,04,07,10,12,14,16,18,20,23` 点的 `:22`（= 北京时间 9,12,15,18,20,22,0,2,4,7 点） |
 
 token 用 fine-grained：`Repository access` 只勾这个仓库，权限只给 `Actions: Read and write`。
 **不要**用 PAT 明文存到公开的地方；丢了就重建。

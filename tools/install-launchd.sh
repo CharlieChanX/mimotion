@@ -55,7 +55,8 @@ PY
   launchctl bootout "gui/$(id -u)/${LABEL}" 2>/dev/null || true
   launchctl bootstrap "gui/$(id -u)" "$DEST"
   launchctl enable "gui/$(id -u)/${LABEL}"
-  echo "已安装并启用：每天 00:10 02:10 04:10 07:10 09:10 12:10 15:10 18:10 20:10 22:10（本机时区）触发 ${REPO}"
+  TIMES=$(plutil -p "$DEST" | awk '/"Hour" =>/{h=$3} /"Minute" =>/{m=$3; if (h!="") printf "%02d:%02d ", h, m}')
+  echo "已安装并启用：每天 ${TIMES}（本机时区）触发 ${REPO}"
   echo "立即试跑一次：launchctl kickstart -k gui/$(id -u)/${LABEL}"
 }
 

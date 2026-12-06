@@ -23,18 +23,14 @@
 
   <!-- 北京时间（本机时区）每次刷步数；分钟错开整点高峰 -->
   <key>StartCalendarInterval</key>
-  <array>
-    <dict><key>Hour</key><integer>0</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>4</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>10</integer></dict>
-    <dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>10</integer></dict>
-  </array>
+    <array>
+      <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>10</integer></dict>
+    </array>
 
   <key>RunAtLoad</key>
   <false/>

@@ -1,6 +1,6 @@
 # 把定时触发搬到云上
 
-目标：不再依赖这台 Mac 开机，也让触发次数稳定在每天 10 次。
+目标：不再依赖这台 Mac 开机，也让触发次数稳定在每天 6 次。
 
 ## 0. 为什么必须有"外部定时器"
 
@@ -58,7 +58,7 @@ HOST=43.163.238.167 ./tools/cloud-cron/install.sh
 cron 行（服务器时区 = 北京时间）：
 
 ```
-10 0,2,4,7,9,12,15,18,20,22 * * * REPO=CharlieChanX/mimotion WORKFLOW=shuabushu.yml /usr/local/bin/mimotion-trigger.sh >> /var/log/mimotion-cron.log 2>&1
+10 9,12,15,18,20,22 * * * REPO=CharlieChanX/mimotion WORKFLOW=shuabushu.yml /usr/local/bin/mimotion-trigger.sh >> /var/log/mimotion-cron.log 2>&1
 ```
 
 ## 4. 切换与验收
