@@ -17,14 +17,15 @@ GitHub 的 `schedule` 每天只给这个仓库 1~3 次、丢单不补跑（见 [
 - **凭据**：`GITHUB_TOKEN` + `permissions: actions: write` 就能派发，**不需要额外 PAT**
   （GitHub 文档明确：`workflow_dispatch` / `repository_dispatch` 是 `GITHUB_TOKEN` 可以触发创建运行的例外）
 - **跨夜**：22:10 到次日 09:10 有 11 小时，单个 job 最多 6 小时，所以中转每 5 小时续一跳（夜里 2~3 个中转 run）
-- **兜底**：`schedule` 保留一个锚点（每天 UTC 01:10）。万一链断了，第二天早上会自己重启链 —— 这就是为什么
-  `shuabushu.yml` 里只剩 `cron: '10 1 * * *'`
+- **兜底**：`shuabushu.yml` 里**故意不放** `schedule`（会和链重复触发、互相繁殖）。看护交给 `watchdog.yml`：
+  每天 UTC 01:10 数一眼「最近 20 小时刷步数运行次数」，少于 3 次才派发一批把链接回去，正常时不干预
 - **观察**：
 
 ```bash
 cd ~/dsh/mimotion
-./tools/audit-runs.sh 2                 # 每天应有 4 批 workflow_dispatch
-gh run list -R CharlieChanX/mimotion --workflow relay.yml --limit 5
+./tools/audit-runs.sh 2                                            # 每天应有 4 批 workflow_dispatch
+gh run list -R CharlieChanX/mimotion --workflow relay.yml --limit 5   # 中转是否在跑
+gh run list -R CharlieChanX/mimotion --workflow watchdog.yml --limit 3 # 看护有没有误触发
 ```
 
 已知代价：夜里中转要占一个 runner 睡 5~11 小时（公共仓库不计费，但确实占着一个并行槽）。
