@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把「每天 10 次触发刷步数」装成本机 launchd 定时任务（macOS）。
+# 把「每天 4 次触发刷步数」装成本机 launchd 定时任务（macOS）。
 #
 #   ./tools/install-launchd.sh install     # 安装并立即生效
 #   ./tools/install-launchd.sh status      # 看是否在跑、下次时间、最近日志

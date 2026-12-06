@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 从本机把「每天 10 次触发刷步数」装到一台云服务器（Linux，需能 curl api.github.com）。
+# 从本机把「每天 4 次触发刷步数」装到一台云服务器（Linux，需能 curl api.github.com）。
 #
 #   HOST=43.163.238.167 ./tools/cloud-cron/install.sh
 #   HOST=root@1.2.3.4 REPO=你的名/mimotion TOKEN_FILE=~/.mimotion-token ./tools/cloud-cron/install.sh
@@ -11,7 +11,7 @@ HOST="${HOST:?用法: HOST=user@ip ./tools/cloud-cron/install.sh}"
 REPO="${REPO:-CharlieChanX/mimotion}"
 WORKFLOW="${WORKFLOW:-shuabushu.yml}"
 TOKEN_FILE="${TOKEN_FILE:-$HOME/dsh/.mimotion-token}"
-HOURS="${HOURS:-9,12,15,18,20,22}"
+HOURS="${HOURS:-9,14,19,22}"
 MINUTE="${MINUTE:-10}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
