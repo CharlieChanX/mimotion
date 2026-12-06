@@ -94,8 +94,26 @@ persist_execute_log workflow_run 2,4,6    # 手工正确传两个参数才会生
 
 ### 方案 B（推荐，真正解决次数）：外部定时器触发
 
-任选一个每天能准点跑的东西（cron-job.org / 本地 launchd / 云函数 / 另一台服务器），
-按 UTC 整点调用一次下面的接口即可：
+**不需要 workflow 权限、不需要改仓库文件。** 现有 9 个 workflow 本来就带 `workflow_dispatch:`，
+用 GitHub API 打它即可（`repo` 权限足够），本机已经装好：
+
+```bash
+./tools/install-launchd.sh status      # 看是否在跑 + 最近日志
+./tools/install-launchd.sh install     # 重装/换时间
+./tools/install-launchd.sh uninstall   # 不再需要时卸载
+```
+
+- 装出来的 LaunchAgent：`~/Library/LaunchAgents/com.mimotion.batch.plist`，
+  每天本机时区 **00:10 / 02:10 / 04:10 / 07:10 / 09:10 / 12:10 / 15:10 / 18:10 / 20:10 / 22:10** 各跑一次；
+- 每次执行 `tools/trigger-batch.sh`：依次触发 `run.yml` + `run1~8.yml`（每个间隔 45 秒），
+  即 **一次批量 = 9 个账号全刷**；
+- 日志：`~/Library/Logs/mimotion-batch.log`；
+- 手动试跑：`launchctl kickstart -k gui/$(id -u)/com.mimotion.batch`；
+- Mac 关机/休眠时不会跑，开机（或唤醒）后 launchd 会补跑一次；
+- 观察期会看到较多 `Random Cron` 红叉：那是 9 个 workflow 跑完同时去改 cron.yml + push 互相顶掉，
+  **不影响刷步数本身**；等 `shuabushu.yml` 合并版推上去就会消失。
+
+也可以挂在别的地方（cron-job.org / 云函数 / 另一台服务器），按 UTC 整点调用一次下面的接口即可：
 
 ```
 POST https://api.github.com/repos/CharlieChanX/mimotion/actions/workflows/shuabushu.yml/dispatches
