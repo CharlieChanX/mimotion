@@ -342,7 +342,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PYEOF'
-          import datetime as dt, subprocess, sys
+          import datetime as dt, os, subprocess, sys
 
           SLOTS = [(1, 10), (6, 10), (11, 10), (14, 10)]   # UTC：北京 09:10 / 14:10 / 19:10 / 22:10
           now = dt.datetime.now(dt.timezone.utc)
@@ -359,7 +359,8 @@ jobs:
 
           wake = min(cands).strftime("%Y-%m-%dT%H:%M:%SZ")
           print(f"下一批：{wake}（北京时间 {min(cands):%H:%M} 那批）")
-          r = subprocess.run(["gh", "workflow", "run", "relay.yml", "-f", f"wake_at={wake}"],
+          repo = os.environ["GITHUB_REPOSITORY"]  # 本 job 没有 checkout，必须显式指定仓库
+          r = subprocess.run(["gh", "workflow", "run", "relay.yml", "-R", repo, "-f", f"wake_at={wake}"],
                              capture_output=True, text=True)
           print(r.stdout.strip(), r.stderr.strip())
           sys.exit(r.returncode)
