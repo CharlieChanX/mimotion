@@ -94,6 +94,8 @@ persist_execute_log workflow_run 2,4,6    # 手工正确传两个参数才会生
 
 ### 方案 B（推荐，真正解决次数）：外部定时器触发
 
+> 想搬到云上（不依赖这台 Mac）看 [CLOUD-CRON.md](CLOUD-CRON.md)：VPS / cron-job.org / Cloudflare 三种做法与安装命令。
+
 **不需要 workflow 权限、不需要改仓库文件。** 现有 9 个 workflow 本来就带 `workflow_dispatch:`，
 用 GitHub API 打它即可（`repo` 权限足够），本机已经装好：
 
