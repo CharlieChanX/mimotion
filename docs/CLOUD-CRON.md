@@ -31,10 +31,10 @@ gh run list -R CharlieChanX/mimotion --workflow watchdog.yml --limit 3 # 看护�
 已知代价：夜里中转要占一个 runner 睡 5~11 小时（公共仓库不计费，但确实占着一个并行槽）。
 介意的话用下面的备选方案，它用服务器上的 cron，完全不占 Actions 额度。
 
-## 1. 备选 A：自己的 VPS（已铺好，只差一个 PAT）
+## 1. 备选 A：自己的 VPS（**未采用**，仅留档）
 
-服务器 `43.163.238.167`（Asia/Shanghai，到 api.github.com 约 40ms）已经装好 `/usr/local/bin/mimotion-trigger.sh`，
-`/etc/mimotion` 目录也建好了，只差 token。
+> 现状：采用第 0 节的 GitHub 自接链，**不用 VPS**。我在 `43.163.238.167` 上做的临时准备（`/usr/local/bin/mimotion-trigger.sh`、`/etc/mimotion`）已清理，crontab 也没有写入过。
+> 下面步骤留档，将来想改用服务器再照做即可。
 
 1. 建一个最小权限 fine-grained PAT：<https://github.com/settings/personal-access-tokens/new>
    - Repository access：Only select repositories → 只勾 `CharlieChanX/mimotion`
