@@ -4,15 +4,12 @@ name: 刷步数
 # 合成一个 job 顺序跑时，huami 会因为同一个 IP 连续登录多个账号返回 429
 # （实测日志：登录获取accessToken失败：登录异常，status: 429登陆失败！）。
 #
-# 触发方式：
-#   1) 外部定时器（本机 launchd 或云服务器 cron）调 workflow_dispatch —— 主力
-#   2) GitHub 自己的 schedule —— 会被延迟/丢单，只当兜底
-#   3) repository_dispatch（event_type=shuabushu）—— 备用入口
+# 触发方式（全部由仓库内部驱动，不依赖任何机器）：
+#   1) relay.yml 睡到点后调 workflow_dispatch —— 主力（见 docs/CLOUD-CRON.md）
+#   2) repository_dispatch（event_type=shuabushu）—— 备用入口
+#   3) 手动 Run workflow —— 调试用
+# 注意：这里**故意不再放 schedule**，否则会和链重复触发、互相繁殖。链断了的看护交给 watchdog.yml。
 on:
-  schedule:
-    # 只留一个「每早重启链」的锚点（北京时间 09:10）。
-    # 真正的 4 次/天由 relay.yml 的链条负责（GitHub 自己的 schedule 会延迟/丢单）。
-    - cron: '10 1 * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [shuabushu]

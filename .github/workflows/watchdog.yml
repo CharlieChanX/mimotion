@@ -1,0 +1,36 @@
+name: 链路看护
+
+# 刷步数已改为「GitHub 自接链」：每批跑完由 chain job 派发中转，中转睡到下一批再派发。
+# 链可能会因为偶发情况断掉（relay 被取消、GitHub 抖动……），这个 workflow 每天看一眼：
+#   最近 20 小时内「刷步数」运行少于 3 次  →  认为链断了，派发一批把链接回去
+#   否则什么都不做（正常情况下每天 4 批，绝不会误触发）
+on:
+  schedule:
+    - cron: '10 1 * * *'   # UTC 01:10 = 北京 09:10
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  check:
+    name: 检查链是否还在
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 统计最近运行并按需重启
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          since=$(date -u -d '20 hours ago' '+%Y-%m-%dT%H:%M:%SZ')
+          n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?per_page=100&created=%3E%3D${since}" \
+                --jq '[.workflow_runs[] | select(.name == "刷步数")] | length')
+          echo "最近 20 小时「刷步数」运行次数：${n}（阈值 3）"
+          if [ "${n:-0}" -ge 3 ]; then
+            echo "链在正常工作，不干预"
+            exit 0
+          fi
+          echo "看起来链断了，派发一批重启链条"
+          gh workflow run shuabushu.yml -R "${GITHUB_REPOSITORY}"
