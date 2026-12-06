@@ -1,0 +1,76 @@
+name: 定时中转
+
+# GitHub 自己的 schedule 靠不住（每天只给 1~3 次、丢单不补跑），所以用「链」来接管：
+# 每一批刷步数跑完后，由本 workflow 睡到下一批的时间点，再用 API 把下一批派发出去。
+#
+# 不需要新 token：优先用仓库自带的 GITHUB_TOKEN（本 workflow 已声明 actions: write），
+# 不行再退回 secrets.PAT。两种情况都会把实际使用的凭据打印出来。
+
+on:
+  workflow_dispatch:
+    inputs:
+      wake_at:
+        description: 'UTC 唤醒时间（ISO8601，如 2026-12-07T06:10:00Z）'
+        required: true
+        type: string
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: mimotion-relay
+  cancel-in-progress: false
+
+jobs:
+  wait:
+    name: 等待并派发
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: 睡到点，然后派发
+        env:
+          WAKE_AT: ${{ inputs.wake_at }}
+          GITHUB_TOKEN_VALUE: ${{ secrets.GITHUB_TOKEN }}
+          PAT_VALUE: ${{ secrets.PAT }}
+        run: |
+          set -uo pipefail
+          now=$(date -u +%s)
+          wake=$(date -u -d "$WAKE_AT" +%s 2>/dev/null) || { echo "wake_at 解析失败：$WAKE_AT"; exit 1; }
+          wait=$(( wake - now ))
+          echo "现在 UTC $(date -u '+%F %T')，目标 $WAKE_AT，还差 ${wait}s"
+          [ "$wait" -lt 0 ] && wait=0
+          MAX=18000   # 单次最多睡 5 小时（job 上限 6 小时）
+          if [ "$wait" -gt "$MAX" ]; then
+            echo "间隔超过 5 小时，先睡 5 小时再续一个中转"
+            sleep $MAX
+            TARGET="relay.yml"
+            BODY="{\"ref\":\"master\",\"inputs\":{\"wake_at\":\"${WAKE_AT}\"}}"
+          else
+            sleep "$wait"
+            TARGET="shuabushu.yml"
+            BODY='{"ref":"master"}'
+          fi
+
+          dispatch() {
+            local token="$1"
+            curl -sS -o /tmp/dispatch.out -w '%{http_code}' -X POST \
+              -H "Authorization: Bearer ${token}" \
+              -H 'Accept: application/vnd.github+json' \
+              -H 'X-GitHub-Api-Version: 2022-11-28' \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/${TARGET}/dispatches" \
+              -d "$BODY"
+          }
+
+          code=$(dispatch "$GITHUB_TOKEN_VALUE")
+          if [ "$code" = "204" ]; then
+            echo "已用 GITHUB_TOKEN 派发 ${TARGET}"
+          else
+            echo "GITHUB_TOKEN 派发失败 HTTP ${code}：$(cat /tmp/dispatch.out)"
+            code=$(dispatch "$PAT_VALUE")
+            if [ "$code" = "204" ]; then
+              echo "已用 secrets.PAT 派发 ${TARGET}"
+            else
+              echo "PAT 也失败 HTTP ${code}：$(cat /tmp/dispatch.out)"; exit 1
+            fi
+          fi
